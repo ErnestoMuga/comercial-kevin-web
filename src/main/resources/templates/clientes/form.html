@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'clientes')}">
+<head>
+  <title>Cliente · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+      <li class="breadcrumb-item"><a th:href="@{/clientes}">Clientes</a></li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${edicion} ? 'Editar' : 'Nuevo'">Nuevo</li>
+    </ol>
+  </nav>
+  <h1 class="h3 mb-3" th:text="${edicion} ? 'Editar cliente' : 'Nuevo cliente'">Nuevo cliente</h1>
+
+  <form class="k-card p-4 k-form" method="post" th:object="${form}"
+        th:action="${edicion} ? @{/clientes/{id}(id=${form.id})} : @{/clientes}">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="tipoDocumento">Tipo de documento</label>
+        <select class="form-select" th:field="*{tipoDocumento}" th:disabled="${edicion}">
+          <option value="DNI">DNI</option>
+          <option value="RUC">RUC</option>
+          <option value="CE">Carné de extranjería</option>
+        </select>
+        <input type="hidden" name="tipoDocumento" th:if="${edicion}" th:value="*{tipoDocumento}">
+      </div>
+      <div class="col-md-8">
+        <label class="form-label" for="numeroDocumento">Número de documento</label>
+        <input class="form-control" th:field="*{numeroDocumento}" th:readonly="${edicion}" maxlength="12"
+               autocomplete="off" required>
+        <div class="form-text" id="ayudaDocumento" th:unless="${edicion}">DNI: 8 dígitos.</div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="nombre">Nombre o razón social</label>
+        <input class="form-control" th:field="*{nombre}" maxlength="150" autocomplete="off" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="telefono">Teléfono (opcional)</label>
+        <input class="form-control" th:field="*{telefono}" maxlength="15" autocomplete="off">
+      </div>
+      <div class="col-md-8">
+        <label class="form-label" for="direccion">Dirección (opcional)</label>
+        <input class="form-control" th:field="*{direccion}" maxlength="200" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="alert alert-light border mt-4 mb-0 small" th:if="${edicion}">
+      <i class="bi bi-info-circle me-1"></i>El tipo y el número de documento no se pueden cambiar.
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-secondary" th:href="@{/clientes}">Cancelar</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+    </div>
+  </form>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'productos')}">
+<head>
+  <title>Producto · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+      <li class="breadcrumb-item"><a th:href="@{/productos}">Productos</a></li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${edicion} ? 'Editar' : 'Nuevo'">Nuevo</li>
+    </ol>
+  </nav>
+  <h1 class="h3 mb-3" th:text="${edicion} ? 'Editar producto' : 'Nuevo producto'">Nuevo producto</h1>
+
+  <form class="k-card p-4 k-form" method="post" th:object="${form}"
+        th:action="${edicion} ? @{/productos/{id}(id=${form.id})} : @{/productos}">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="codigo">Código</label>
+        <input class="form-control" th:field="*{codigo}" th:readonly="${edicion}" maxlength="30"
+               autocomplete="off" required>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label" for="nombre">Nombre</label>
+        <input class="form-control" th:field="*{nombre}" maxlength="120" autocomplete="off" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="idCategoria">Categoría</label>
+        <select class="form-select" th:field="*{idCategoria}" required>
+          <option value="">Selecciona una categoría</option>
+          <option th:each="c : ${categorias}" th:value="${c.id()}" th:text="${c.nombre()}">Abarrotes</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unidad">Tipo de venta</label>
+        <select class="form-select" th:field="*{unidad}" th:disabled="${edicion}">
+          <option value="UND">Por unidad</option>
+          <option value="KG">Por peso (kg)</option>
+        </select>
+        <input type="hidden" name="unidad" th:if="${edicion}" th:value="*{unidad}">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="precio">Precio de venta (S/, con IGV incluido)</label>
+        <div class="input-group">
+          <span class="input-group-text">S/</span>
+          <input class="form-control" th:field="*{precio}" inputmode="decimal" autocomplete="off" required>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="stockMinimo">Stock mínimo (alerta de stock bajo)</label>
+        <input class="form-control" th:field="*{stockMinimo}" inputmode="decimal" autocomplete="off" required>
+      </div>
+    </div>
+
+    <div class="alert alert-light border mt-4 mb-0 small">
+      <i class="bi bi-info-circle me-1"></i>
+      <span th:if="${edicion}">El código y el tipo de venta no se pueden cambiar una vez creado el producto.</span>
+      <span th:unless="${edicion}">El stock inicial es 0. Después de crear el producto, registra la mercadería con «Ingreso de stock».</span>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-secondary" th:href="@{/productos}">Cancelar</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+    </div>
+  </form>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'cierres')}">
+<head>
+  <title>Cierres de caja · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Cierres de caja</h1>
+      <p class="text-secondary mb-0" th:text="${usuario.admin()} ? 'Cajas de todos los empleados' : 'Tus cajas'">Cajas</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/caja}"><i class="bi bi-safe me-1"></i>Mi caja</a>
+  </div>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/caja/historial}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small text-secondary mb-1" for="desde">Desde</label>
+        <input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-secondary mb-1" for="hasta">Hasta</label>
+        <input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+      </div>
+      <div class="col-md-4 d-grid"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+    </div>
+  </form>
+
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>N.º</th><th>Apertura</th><th>Punto de venta</th><th th:if="${usuario.admin()}">Cajero</th>
+            <th class="text-end">Ventas</th><th class="text-end">Esperado</th><th class="text-end">Contado</th>
+            <th class="text-end">Diferencia</th><th>Estado</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${cajas}">
+            <td th:text="${c.id()}">1</td>
+            <td class="text-nowrap" th:text="${#temporals.format(c.apertura(), 'dd/MM/yyyy HH:mm')}">fecha</td>
+            <td th:text="${c.puntoVenta()}">Caja 1</td>
+            <td th:if="${usuario.admin()}" th:text="${c.cajero()}">cajero</td>
+            <td class="text-end" th:text="${c.cerrada() ? c.numVentas() : '—'}">0</td>
+            <td class="text-end" th:text="${c.cerrada() ? #numbers.formatDecimal(c.esperado(), 1, 'COMMA', 2, 'POINT') : '—'}">0.00</td>
+            <td class="text-end" th:text="${c.cerrada() ? #numbers.formatDecimal(c.contado(), 1, 'COMMA', 2, 'POINT') : '—'}">0.00</td>
+            <td class="text-end fw-semibold text-nowrap">
+              <span th:if="${c.cerrada()}"
+                    th:classappend="${c.signo() == 0} ? 'text-success' : (${c.signo() < 0} ? 'text-danger' : 'text-warning-emphasis')"
+                    th:text="${(c.signo() > 0 ? '+' : '') + #numbers.formatDecimal(c.diferencia(), 1, 'COMMA', 2, 'POINT')}">0.00</span>
+              <span th:if="${!c.cerrada()}">—</span>
+            </td>
+            <td>
+              <span th:class="${c.cerrada()} ? 'badge text-bg-secondary' : 'badge text-bg-success'"
+                    th:text="${c.cerrada()} ? 'Cerrada' : 'Abierta'">Cerrada</span>
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" th:if="${c.cerrada()}" th:href="@{/caja/{id}(id=${c.id()})}" title="Ver cierre"><i class="bi bi-eye"></i></a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(cajas)}">
+            <td colspan="10" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay cajas en ese periodo.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Retiros del barrido diario (23:59): lo que se saca de cada caja para dejar solo el fondo -->
+  <div class="k-card mt-4" th:if="${usuario.admin()}">
+    <div class="p-3 pb-0">
+      <h2 class="h6 mb-1"><i class="bi bi-cash-coin me-1"></i>Retiros de caja (barrido diario)</h2>
+      <p class="small text-secondary mb-2">Cada noche la caja queda con el fondo fijo; el excedente es el retiro que debe depositarse.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Fecha</th><th>Punto de venta</th><th class="text-end">Saldo antes</th><th class="text-end">Retiro</th>
+              <th class="text-end">Repuesto</th><th class="text-end">Queda en caja</th><th>Origen</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${retiros}">
+            <td class="text-nowrap" th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy HH:mm')}">fecha</td>
+            <td th:text="${r.puntoVenta()}">Caja 1</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(r.saldoAntes(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(r.retiro(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(r.reposicion(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(r.fondoDejado(), 1, 'COMMA', 2, 'POINT')}">100.00</td>
+            <td><span class="badge text-bg-secondary" th:text="${r.automatico() ? '23:59 automático' : 'Al abrir el día'}">origen</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(retiros)}">
+            <td colspan="7" class="text-center text-secondary py-4">No hay retiros en ese periodo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

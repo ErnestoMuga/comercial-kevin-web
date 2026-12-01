@@ -1,0 +1,10 @@
+﻿target/
+node_modules/
+*.key
+*.pem
+*.log
+.vscode/
+.idea/
+Wallet_*/
+wallet/
+*.zip

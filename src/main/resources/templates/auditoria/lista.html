@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'auditoria')}">
+<head>
+  <title>Auditoría · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="mb-3">
+    <h1 class="h3 mb-0">Auditoría</h1>
+    <p class="text-secondary mb-0">Quién cambió qué y quién intentó entrar al sistema. Se muestran hasta 500 registros, los más recientes primero.</p>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link" th:classappend="${vista == 'cambios'} ? 'active'" th:href="@{/auditoria(vista='cambios')}">
+        <i class="bi bi-clock-history me-1"></i>Cambios de datos
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" th:classappend="${vista == 'accesos'} ? 'active'" th:href="@{/auditoria(vista='accesos')}">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Accesos al sistema
+      </a>
+    </li>
+  </ul>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/auditoria}">
+    <input type="hidden" name="vista" th:value="${vista}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="desde">Desde</label>
+        <input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="hasta">Hasta</label>
+        <input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+      </div>
+      <div class="col-md-3" th:if="${vista == 'cambios'}">
+        <label class="form-label small text-secondary mb-1" for="tabla">Tabla</label>
+        <select id="tabla" name="tabla" class="form-select">
+          <option value="" th:selected="${tabla == ''}">Todas</option>
+          <option value="PRODUCTO" th:selected="${tabla == 'PRODUCTO'}">Productos</option>
+          <option value="CLIENTE" th:selected="${tabla == 'CLIENTE'}">Clientes</option>
+          <option value="CATEGORIA" th:selected="${tabla == 'CATEGORIA'}">Categorías</option>
+          <option value="EMPLEADO" th:selected="${tabla == 'EMPLEADO'}">Empleados</option>
+          <option value="VENTA" th:selected="${tabla == 'VENTA'}">Ventas (anulaciones)</option>
+        </select>
+      </div>
+      <div class="col-md-3" th:if="${vista == 'accesos'}">
+        <label class="form-label small text-secondary mb-1" for="resultado">Resultado</label>
+        <select id="resultado" name="resultado" class="form-select">
+          <option value="" th:selected="${resultado == ''}">Todos</option>
+          <option value="EXITO" th:selected="${resultado == 'EXITO'}">Ingreso correcto</option>
+          <option value="CLAVE_INCORRECTA" th:selected="${resultado == 'CLAVE_INCORRECTA'}">Contraseña incorrecta</option>
+          <option value="BLOQUEO_APLICADO" th:selected="${resultado == 'BLOQUEO_APLICADO'}">Cuenta bloqueada</option>
+          <option value="CUENTA_BLOQUEADA" th:selected="${resultado == 'CUENTA_BLOQUEADA'}">Intento con cuenta bloqueada</option>
+          <option value="USUARIO_INEXISTENTE" th:selected="${resultado == 'USUARIO_INEXISTENTE'}">Usuario inexistente</option>
+          <option value="USUARIO_INACTIVO" th:selected="${resultado == 'USUARIO_INACTIVO'}">Usuario inactivo</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- ============ Cambios de datos ============ -->
+  <div class="k-card" th:if="${vista == 'cambios'}">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Quién</th><th>Tabla</th><th>Registro</th><th>Acción</th><th>Campo</th><th>Antes</th><th>Después</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${cambios}">
+            <td class="text-nowrap" th:text="${#temporals.format(c.fecha(), 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+            <td class="text-nowrap">
+              <span th:if="${!c.directo()}" class="fw-semibold" th:text="${c.usuario()}" th:title="${c.nombre()}">admin</span>
+              <span th:if="${c.directo()}" class="badge text-bg-warning" th:title="${'Usuario de base de datos: ' + c.usuarioBd()}">Directo en la base de datos</span>
+            </td>
+            <td th:text="${c.tabla()}">PRODUCTO</td>
+            <td th:text="${c.referencia()}">P001</td>
+            <td>
+              <span th:class="${c.accion() == 'INSERT'} ? 'badge text-bg-success' : (${c.accion() == 'DELETE'} ? 'badge text-bg-danger' : 'badge text-bg-primary')"
+                    th:text="${c.accion() == 'INSERT' ? 'Creó' : (c.accion() == 'DELETE' ? 'Eliminó' : 'Modificó')}">Modificó</span>
+            </td>
+            <td th:text="${c.campo()}">precio_venta</td>
+            <td class="text-secondary" th:text="${c.valorAnterior()}">1.00</td>
+            <td class="fw-semibold" th:text="${c.valorNuevo()}">1.20</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(cambios)}">
+            <td colspan="8" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay cambios registrados con esos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ Accesos ============ -->
+  <div class="k-card" th:if="${vista == 'accesos'}">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Fecha</th><th>Usuario</th><th>Resultado</th><th>Origen</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${accesos}">
+            <td class="text-nowrap" th:text="${#temporals.format(a.fecha(), 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+            <td class="fw-semibold" th:text="${a.usuario()}">usuario</td>
+            <td>
+              <span th:class="${a.exito()} ? 'badge text-bg-success' : (${a.resultado() == 'BLOQUEO_APLICADO' or a.resultado() == 'CUENTA_BLOQUEADA'} ? 'badge text-bg-danger' : 'badge text-bg-warning')"
+                    th:text="${a.texto()}">Ingreso correcto</span>
+            </td>
+            <td class="text-secondary" th:text="${a.origen()}">192.168.1.10</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(accesos)}">
+            <td colspan="4" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay accesos registrados con esos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

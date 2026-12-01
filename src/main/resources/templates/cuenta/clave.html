@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'cuenta')}">
+<head>
+  <title>Mi contraseña · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <h1 class="h3 mb-1">Mi contraseña</h1>
+  <p class="text-secondary mb-3">Cambia la contraseña con la que inicias sesión.</p>
+
+  <form class="k-card p-4" style="max-width: 480px" method="post" th:action="@{/mi-clave}">
+    <div class="mb-3">
+      <label class="form-label" for="actual">Contraseña actual</label>
+      <input id="actual" name="actual" type="password" class="form-control" autocomplete="current-password" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="nueva">Nueva contraseña</label>
+      <input id="nueva" name="nueva" type="password" class="form-control" autocomplete="new-password"
+             minlength="6" maxlength="40" required>
+      <div class="form-text">Entre 6 y 40 caracteres, distinta de la actual.</div>
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="repetir">Repetir nueva contraseña</label>
+      <input id="repetir" name="repetir" type="password" class="form-control" autocomplete="new-password"
+             minlength="6" maxlength="40" required>
+    </div>
+    <div class="d-flex justify-content-end gap-2">
+      <a class="btn btn-outline-secondary" th:href="@{/productos}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+    </div>
+  </form>
+
+</section>
+</body>
+</html>

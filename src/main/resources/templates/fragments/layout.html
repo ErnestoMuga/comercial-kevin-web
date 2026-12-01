@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, contenido, activo)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${titulo}">Comercial Kevin</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script>
+    // Recuerda si el menu estaba oculto (se aplica antes de pintar para evitar parpadeos)
+    try { if (localStorage.getItem('kevinMenu') === 'oculto') { document.documentElement.classList.add('menu-oculto'); } } catch (e) {}
+  </script>
+</head>
+<body>
+
+<!-- ============ Menú lateral (en pantallas pequeñas se abre con el botón de la barra superior) ============ -->
+<aside class="offcanvas-lg offcanvas-start k-sidebar" tabindex="-1" id="menuLateral" aria-label="Menú principal">
+  <div class="k-brand d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-shop me-2"></i>Comercial Kevin</span>
+    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
+            data-bs-target="#menuLateral" aria-label="Cerrar menú"></button>
+  </div>
+
+  <nav class="nav flex-column k-nav">
+    <span class="k-nav-titulo">Ventas</span>
+    <a class="nav-link" th:classappend="${activo == 'nueva-venta'} ? 'active'" th:href="@{/ventas/nueva}">
+      <i class="bi bi-cart-check"></i><span>Nueva venta</span>
+    </a>
+    <a class="nav-link" th:classappend="${activo == 'ventas'} ? 'active'" th:href="@{/ventas}">
+      <i class="bi bi-receipt"></i><span>Historial</span>
+    </a>
+    <a class="nav-link" th:classappend="${activo == 'caja'} ? 'active'" th:href="@{/caja}">
+      <i class="bi bi-safe"></i><span>Mi caja</span>
+      <span class="badge text-bg-warning ms-auto" th:if="${pv != null and cajaPropia == null}">cerrada</span>
+      <span class="badge text-bg-success ms-auto" th:if="${cajaPropia != null}">abierta</span>
+    </a>
+    <a class="nav-link" th:classappend="${activo == 'cierres'} ? 'active'" th:href="@{/caja/historial}">
+      <i class="bi bi-journal-check"></i><span>Cierres de caja</span>
+    </a>
+
+        <span class="k-nav-titulo">Reportes</span>
+    <a class="nav-link" th:classappend="${activo == 'reportes-pdf'} ? 'active'" th:href="@{/reportes-pdf}">
+      <i class="bi bi-file-earmark-pdf"></i><span>Reportes PDF</span>
+    </a>
+
+    <span class="k-nav-titulo">Catálogo</span>
+    <a class="nav-link" th:classappend="${activo == 'productos'} ? 'active'" th:href="@{/productos}">
+      <i class="bi bi-box-seam"></i><span>Productos</span>
+    </a>
+    <a class="nav-link" th:if="${usuario.admin()}" th:classappend="${activo == 'categorias'} ? 'active'"
+       th:href="@{/categorias}">
+      <i class="bi bi-tags"></i><span>Categorías</span>
+    </a>
+
+    <span class="k-nav-titulo">Personas</span>
+    <a class="nav-link" th:classappend="${activo == 'clientes'} ? 'active'" th:href="@{/clientes}">
+      <i class="bi bi-people"></i><span>Clientes</span>
+    </a>
+    <a class="nav-link" th:if="${usuario.admin()}" th:classappend="${activo == 'empleados'} ? 'active'"
+       th:href="@{/empleados}">
+      <i class="bi bi-person-badge"></i><span>Empleados</span>
+    </a>
+
+    <span class="k-nav-titulo" th:if="${usuario.admin()}">Seguridad</span>
+    <a class="nav-link" th:if="${usuario.admin()}" th:classappend="${activo == 'auditoria'} ? 'active'"
+       th:href="@{/auditoria}">
+      <i class="bi bi-shield-check"></i><span>Auditoría</span>
+    </a>
+    <a class="nav-link" th:if="${usuario.admin()}" th:classappend="${activo == 'puntos'} ? 'active'"
+       th:href="@{/puntos-venta}">
+      <i class="bi bi-shop-window"></i><span>Puntos de venta</span>
+    </a>
+    <a class="nav-link" th:if="${usuario.admin()}" th:classappend="${activo == 'reportes'} ? 'active'"
+       th:href="@{/reportes}">
+      <i class="bi bi-graph-up-arrow"></i><span>Reportes</span>
+    </a>
+  </nav>
+
+  <!-- Al pulsar el usuario se abre un menu con su informacion, seguridad y cierre de sesion -->
+  <div class="dropup k-usuario-wrap">
+    <button type="button" class="k-usuario k-usuario-boton" data-bs-toggle="dropdown" data-bs-display="static"
+            aria-expanded="false" aria-label="Abrir el menú de usuario">
+      <div class="k-usuario-avatar"><i class="bi bi-person-fill"></i></div>
+      <div class="lh-sm text-start flex-grow-1" style="min-width:0">
+        <div class="fw-semibold" th:text="${usuario.nombre()}">Nombre del usuario</div>
+        <small class="text-white-50 d-block" th:text="${usuario.admin()} ? 'Administrador' : 'Vendedor'">Rol</small>
+        <small class="text-white-50 d-block" th:if="${pv != null}"><i class="bi bi-shop-window me-1"></i><span th:text="${pv.nombre()}">Caja 1</span></small>
+      </div>
+      <i class="bi bi-chevron-expand text-white-50"></i>
+    </button>
+    <div class="dropdown-menu k-usuario-menu">
+      <th:block th:replace="~{fragments/menu_usuario :: contenido}"></th:block>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ Contenido ============ -->
+<div class="k-main">
+  <header class="k-topbar">
+    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir menú">
+      <i class="bi bi-list"></i>
+    </button>
+    <button class="btn btn-outline-secondary d-none d-lg-inline-flex" type="button" id="btnMenu"
+            title="Mostrar u ocultar el menú" aria-label="Mostrar u ocultar el menú">
+      <i class="bi bi-layout-sidebar-inset"></i>
+    </button>
+    <!-- Con el menu lateral oculto (y en el celular) el menu de usuario se abre desde aqui -->
+    <div class="ms-auto dropdown k-topbar-usuario">
+      <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+              data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir el menú de usuario">
+        <i class="bi bi-person-circle"></i>
+        <span class="d-none d-sm-inline" th:text="${usuario.nombre()}">Usuario</span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end k-usuario-menu-top">
+        <th:block th:replace="~{fragments/menu_usuario :: contenido}"></th:block>
+      </div>
+    </div>
+  </header>
+
+  <main class="k-contenido">
+    <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle me-2"></i><span th:text="${ok}">Operación realizada.</span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${aviso}" class="alert alert-warning alert-dismissible fade show" role="alert">
+      <i class="bi bi-info-circle me-2"></i><span th:text="${aviso}">Aviso.</span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}">Ocurrió un error.</span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <th:block th:replace="${contenido}"></th:block>
+  </main>
+</div>
+
+<!-- Ventana de confirmacion comun (la usan los formularios con data-confirmar) -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="confirmarTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-body p-4 text-center">
+        <div id="confirmarIcono" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px;font-size:1.9rem;">
+          <i class="bi bi-question-lg"></i>
+        </div>
+        <h2 class="h5 mb-2" id="confirmarTitulo">Confirmar acción</h2>
+        <p class="text-secondary mb-0" id="confirmarMensaje"></p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pt-0 pb-4 gap-2">
+        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary px-4" id="confirmarAceptar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

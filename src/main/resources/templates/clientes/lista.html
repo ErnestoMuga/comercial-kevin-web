@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'clientes')}">
+<head>
+  <title>Clientes · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Clientes</h1>
+      <p class="text-secondary mb-0">Personas y empresas a las que se les vende</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/clientes/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo cliente</a>
+  </div>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/clientes}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-secondary mb-1" for="q">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input id="q" name="q" type="search" class="form-control" placeholder="Nombre o número de documento" th:value="${q}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="tipo">Documento</label>
+        <select id="tipo" name="tipo" class="form-select">
+          <option value="" th:selected="${tipo == ''}">Todos</option>
+          <option value="DNI" th:selected="${tipo == 'DNI'}">DNI</option>
+          <option value="RUC" th:selected="${tipo == 'RUC'}">RUC</option>
+          <option value="CE" th:selected="${tipo == 'CE'}">Carné de extranjería</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-secondary mb-1" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+          <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+          <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Nombre / Razón social</th>
+            <th>Teléfono</th>
+            <th>Dirección</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${clientes}" th:classappend="${!c.activo()} ? 'k-inactivo'">
+            <td class="text-nowrap">
+              <span class="badge text-bg-light border me-1" th:text="${c.tipoDocumento()}">DNI</span>
+              <span th:text="${c.numeroDocumento()}">12345678</span>
+            </td>
+            <td class="fw-semibold" th:text="${c.nombre()}">Nombre</td>
+            <td th:text="${c.telefono()}">999999999</td>
+            <td th:text="${c.direccion()}">Dirección</td>
+            <td>
+              <span th:class="${c.activo()} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+                    th:text="${c.activo() ? 'Activo' : 'Inactivo'}">Activo</span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" title="Editar"
+                 th:href="@{/clientes/editar(tipo=${c.tipoDocumento()},numero=${c.numeroDocumento()})}">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form class="d-inline" th:if="${usuario.admin()}" method="post"
+                    th:action="@{/clientes/{id}/estado(id=${c.id()})}"
+                    th:attr="data-confirmar=${c.activo() ? 'Desactivar este cliente?' : 'Activar este cliente?'}">
+                <input type="hidden" name="estado" th:value="${c.activo() ? 'I' : 'A'}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${c.activo() ? 'btn-outline-danger' : 'btn-outline-success'}"
+                        th:title="${c.activo() ? 'Desactivar' : 'Activar'}">
+                  <i class="bi" th:classappend="${c.activo() ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(clientes)}">
+            <td colspan="6" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No se encontraron clientes.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

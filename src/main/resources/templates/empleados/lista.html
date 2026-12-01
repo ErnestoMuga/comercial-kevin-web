@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'empleados')}">
+<head>
+  <title>Empleados · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Empleados</h1>
+      <p class="text-secondary mb-0">Usuarios del sistema, roles y contraseñas</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/empleados/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo empleado</a>
+  </div>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/empleados}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-secondary mb-1" for="q">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input id="q" name="q" type="search" class="form-control" placeholder="Nombre, DNI o usuario" th:value="${q}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="rol">Rol</label>
+        <select id="rol" name="rol" class="form-select">
+          <option value="" th:selected="${rol == ''}">Todos</option>
+          <option value="ADMIN" th:selected="${rol == 'ADMIN'}">Administrador</option>
+          <option value="VENDEDOR" th:selected="${rol == 'VENDEDOR'}">Vendedor</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-secondary mb-1" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+          <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+          <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Nombre completo</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="e : ${empleados}" th:classappend="${!e.activo()} ? 'k-inactivo'">
+            <td class="text-secondary" th:text="${e.dni()}">12345678</td>
+            <td class="fw-semibold">
+              <span th:text="${e.nombreCompleto()}">Nombre</span>
+              <span class="badge text-bg-light border ms-1" th:if="${e.id() == usuario.id()}">Tú</span>
+            </td>
+            <td th:text="${e.usuario()}">usuario</td>
+            <td>
+              <span th:class="${e.admin()} ? 'badge text-bg-warning' : 'badge text-bg-info'"
+                    th:text="${e.admin() ? 'Administrador' : 'Vendedor'}">Vendedor</span>
+            </td>
+            <td th:text="${e.telefono()}">999999999</td>
+            <td>
+              <span th:class="${e.activo()} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+                    th:text="${e.activo() ? 'Activo' : 'Inactivo'}">Activo</span>
+              <span class="badge text-bg-danger ms-1" th:if="${e.bloqueado()}" title="Demasiados intentos fallidos de inicio de sesión">
+                <i class="bi bi-lock-fill me-1"></i>Bloqueado
+              </span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" title="Editar"
+                 th:href="@{/empleados/{id}/editar(id=${e.id()})}"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" th:if="${e.bloqueado()}" method="post"
+                    th:action="@{/empleados/{id}/desbloquear(id=${e.id()})}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Desbloquear cuenta">
+                  <i class="bi bi-unlock"></i>
+                </button>
+              </form>
+              <button type="button" class="btn btn-sm btn-outline-secondary" title="Restablecer contraseña"
+                      data-bs-toggle="modal" data-bs-target="#modalClave"
+                      th:attr="data-id=${e.id()},data-nombre=${e.nombreCompleto()}">
+                <i class="bi bi-key"></i>
+              </button>
+              <form class="d-inline" th:if="${e.id() != usuario.id()}" method="post"
+                    th:action="@{/empleados/{id}/estado(id=${e.id()})}"
+                    th:attr="data-confirmar=${e.activo() ? 'Desactivar a este empleado? Ya no podra iniciar sesion.' : 'Activar a este empleado?'}">
+                <input type="hidden" name="estado" th:value="${e.activo() ? 'I' : 'A'}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${e.activo() ? 'btn-outline-danger' : 'btn-outline-success'}"
+                        th:title="${e.activo() ? 'Desactivar' : 'Activar'}">
+                  <i class="bi" th:classappend="${e.activo() ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(empleados)}">
+            <td colspan="7" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No se encontraron empleados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Ventana: restablecer contraseña -->
+  <div class="modal fade" id="modalClave" tabindex="-1" aria-labelledby="tituloClave" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" th:action="@{/empleados}" th:attr="data-base=@{/empleados}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="tituloClave">Restablecer contraseña</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Empleado: <strong id="claveNombre"></strong></p>
+          <label class="form-label" for="claveNueva">Nueva contraseña</label>
+          <input id="claveNueva" name="clave" type="password" class="form-control mb-3" autocomplete="new-password"
+                 minlength="6" maxlength="40" required>
+          <label class="form-label" for="claveRepetir">Repetir contraseña</label>
+          <input id="claveRepetir" name="clave2" type="password" class="form-control" autocomplete="new-password"
+                 minlength="6" maxlength="40" required>
+          <div class="form-text">Entre 6 y 40 caracteres.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

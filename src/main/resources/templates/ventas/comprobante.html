@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${venta.tipoComprobante() + ' ' + venta.comprobante()}">Comprobante</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+  <style>
+    :root { --acento: #0f766e; --tinta: #0f172a; --suave: #64748b; --linea: #e2e8f0; }
+    body { background: #e2e8f0; color: var(--tinta); font-size: 13px; }
+    .barra { max-width: 210mm; margin: 1rem auto 0; display: flex; gap: .5rem; justify-content: flex-end; padding: 0 .5rem; }
+    .hoja {
+      position: relative; width: 210mm; min-height: 297mm; margin: 1rem auto; padding: 14mm 15mm;
+      background: #fff; box-shadow: 0 4px 18px rgba(15, 23, 42, .15);
+    }
+    .cabecera { display: flex; justify-content: space-between; gap: 1.5rem; align-items: stretch; }
+    .marca { display: flex; gap: .9rem; align-items: center; flex: 1; }
+    .logo {
+      width: 62px; height: 62px; border-radius: 14px; background: var(--acento); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; letter-spacing: .5px;
+    }
+    .marca h1 { font-size: 1.35rem; font-weight: 800; margin: 0; letter-spacing: .3px; }
+    .marca p { margin: 0; color: var(--suave); line-height: 1.35; }
+    .caja-doc { border: 2px solid var(--acento); border-radius: 10px; text-align: center; padding: .7rem 1rem; min-width: 68mm; }
+    .caja-doc .ruc { font-weight: 700; }
+    .caja-doc .tipo { background: var(--acento); color: #fff; margin: .5rem -1rem; padding: .35rem; font-weight: 700; letter-spacing: .6px; }
+    .caja-doc .numero { font-size: 1.15rem; font-weight: 800; }
+    .datos { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1.5rem; margin: 1.1rem 0; padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: 10px; }
+    .datos .etq { color: var(--suave); display: inline-block; min-width: 25mm; }
+    table.items { width: 100%; border-collapse: collapse; margin-top: .4rem; }
+    table.items thead th { background: #f1f5f9; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); padding: .45rem .5rem; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--suave); }
+    table.items td { padding: .45rem .5rem; border-bottom: 1px solid var(--linea); vertical-align: top; }
+    .der { text-align: right; } .cen { text-align: center; }
+    .pie { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 1rem; }
+    .son { flex: 1; }
+    .son .letras { font-weight: 700; margin-bottom: .6rem; }
+    .totales { min-width: 70mm; }
+    .totales div { display: flex; justify-content: space-between; padding: .2rem 0; }
+    .totales .total { border-top: 2px solid var(--acento); margin-top: .3rem; padding-top: .45rem; font-size: 1.15rem; font-weight: 800; color: var(--acento); }
+    .nota { position: absolute; left: 15mm; right: 15mm; bottom: 12mm; border-top: 1px solid var(--linea); padding-top: .5rem; text-align: center; color: var(--suave); font-size: 11px; }
+    .anulado {
+      position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 6rem; font-weight: 900; color: rgba(220, 38, 38, .18); border: 10px solid rgba(220, 38, 38, .18);
+      padding: 0 2rem; border-radius: 1rem; pointer-events: none;
+    }
+    @media print {
+      body { background: #fff; }
+      .barra { display: none; }
+      .hoja { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
+      .nota { position: fixed; left: 0; right: 0; bottom: 0; }
+      @page { size: A4; margin: 14mm 15mm; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="barra">
+  <a class="btn btn-outline-secondary btn-sm" th:href="@{/ventas/{id}(id=${venta.id()})}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+  <button class="btn btn-sm btn-dark" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir / Guardar PDF</button>
+</div>
+
+<div class="hoja">
+  <div class="anulado" th:if="${venta.anulada()}">ANULADO</div>
+
+  <div class="cabecera">
+    <div class="marca">
+      <div class="logo" th:text="${negocioSiglas}">CK</div>
+      <div>
+        <h1 th:text="${negocioNombre}">COMERCIAL KEVIN</h1>
+        <p th:if="${!#strings.isEmpty(negocioDireccion)}" th:text="${negocioDireccion}">Dirección</p>
+        <p th:if="${!#strings.isEmpty(negocioTelefono)}">Tel. <span th:text="${negocioTelefono}">999 999 999</span></p>
+      </div>
+    </div>
+    <div class="caja-doc">
+      <div class="ruc" th:if="${!#strings.isEmpty(negocioRuc)}">R.U.C. <span th:text="${negocioRuc}">20000000000</span></div>
+      <div class="tipo" th:text="${venta.tipoComprobante() == 'BOLETA' ? 'BOLETA DE VENTA' : 'FACTURA'}">BOLETA DE VENTA</div>
+      <div class="numero" th:text="${venta.comprobante()}">B001-00000001</div>
+    </div>
+  </div>
+
+  <div class="datos">
+    <div><span class="etq">Fecha de emisión</span><span th:text="${#temporals.format(venta.fecha(), 'dd/MM/yyyy HH:mm')}">01/01/2026</span></div>
+    <div><span class="etq">Atendido por</span><span th:text="${venta.vendedor()}">Vendedor</span></div>
+    <div><span class="etq" th:text="${venta.tipoDocumento() == 'CE' ? 'Carné extr.' : venta.tipoDocumento()}">DNI</span><span th:text="${venta.numeroDocumento()}">12345678</span></div>
+    <div><span class="etq">Forma de pago</span><span th:text="${venta.medioPago() == 'YAPE_PLIN' ? 'Yape / Plin' : #strings.capitalize(#strings.toLowerCase(venta.medioPago()))}">Efectivo</span></div>
+    <div style="grid-column: 1 / -1"><span class="etq">Cliente</span><strong th:text="${venta.cliente()}">Cliente</strong></div>
+    <div style="grid-column: 1 / -1" th:if="${venta.direccion() != null and !#strings.isEmpty(venta.direccion())}"><span class="etq">Dirección</span><span th:text="${venta.direccion()}">dirección</span></div>
+    <div style="grid-column: 1 / -1" th:if="${venta.anulada()}" class="text-danger"><span class="etq">Anulada</span><span th:text="${venta.motivoAnulacion()}">motivo</span></div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr><th class="cen" style="width:8%">Ítem</th><th class="cen" style="width:12%">Cant.</th><th class="cen" style="width:9%">Unid.</th><th>Descripción</th><th class="der" style="width:14%">P. unit.</th><th class="der" style="width:15%">Importe</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="l, fila : ${lineas}">
+        <td class="cen" th:text="${fila.count}">1</td>
+        <td class="cen" th:text="${#numbers.formatDecimal(l.cantidad(), 1, 'COMMA', l.unidad() == 'KG' ? 3 : 0, 'POINT')}">1</td>
+        <td class="cen" th:text="${l.unidad() == 'KG' ? 'KG' : 'UND'}">UND</td>
+        <td><span th:text="${l.nombre()}">Producto</span> <small class="text-secondary" th:text="${'(' + l.codigo() + ')'}">(P001)</small></td>
+        <td class="der" th:text="${#numbers.formatDecimal(l.precioUnitario(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        <td class="der" th:text="${#numbers.formatDecimal(l.subtotal(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pie">
+    <div class="son">
+      <div class="letras">SON: <span th:text="${enLetras}">CIEN CON 00/100 SOLES</span></div>
+      <div th:if="${venta.medioPago() == 'EFECTIVO' and venta.montoRecibido() != null}" class="text-secondary">
+        Efectivo recibido: S/ <span th:text="${#numbers.formatDecimal(venta.montoRecibido(), 1, 'COMMA', 2, 'POINT')}">0.00</span>
+        &nbsp;·&nbsp; Vuelto: S/ <span th:text="${#numbers.formatDecimal(venta.vuelto(), 1, 'COMMA', 2, 'POINT')}">0.00</span>
+      </div>
+    </div>
+    <div class="totales">
+      <div><span>Op. gravada</span><span th:text="${'S/ ' + #numbers.formatDecimal(venta.subtotal(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+      <div><span>IGV (18%)</span><span th:text="${'S/ ' + #numbers.formatDecimal(venta.igv(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+      <div class="total"><span>TOTAL</span><span th:text="${'S/ ' + #numbers.formatDecimal(venta.total(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+    </div>
+  </div>
+
+  <div class="nota">
+    ¡Gracias por su compra! · Precios incluyen IGV<br>
+    Comprobante interno del sistema de ventas, sin validez tributaria ante SUNAT.
+  </div>
+</div>
+
+</body>
+</html>

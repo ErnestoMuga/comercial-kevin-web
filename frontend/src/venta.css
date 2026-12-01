@@ -1,0 +1,21 @@
+.venta-total { font-size: 1.8rem; font-weight: 700; color: var(--k-acento); }
+.producto-tarjeta {
+  width: 100%; height: 100%; text-align: left; background: #fff;
+  border: 1px solid #e2e8f0; border-radius: .75rem; padding: .7rem .8rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+.producto-tarjeta:hover:not(:disabled) { border-color: var(--k-acento); box-shadow: 0 2px 8px rgba(15, 118, 110, .15); }
+.producto-tarjeta:disabled { opacity: .5; cursor: not-allowed; }
+.catalogo { max-height: 62vh; overflow-y: auto; }
+.carrito { max-height: 34vh; overflow-y: auto; }
+.cantidad { max-width: 150px; }
+.cliente-tipo { max-width: 110px; min-width: 100px; }
+.producto-tarjeta { color: #0f172a; }
+.producto-tarjeta .text-primary { color: var(--k-acento) !important; }
+.producto-tarjeta .text-secondary { color: #475569 !important; }
+.venta-total { color: var(--k-acento-oscuro); }
+@media print {
+  body * { visibility: hidden; }
+  #ticket-impresion, #ticket-impresion * { visibility: visible; }
+  #ticket-impresion { position: absolute; left: 0; top: 0; border: 0; }
+}

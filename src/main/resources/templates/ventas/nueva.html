@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'nueva-venta')}">
+<head>
+  <title>Nueva venta · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <!-- Token CSRF: React lo lee de aquí para enviar la venta -->
+  <meta name="csrf-token" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:content="${_csrf.headerName}">
+  <link rel="stylesheet" th:href="@{/venta/venta.css}">
+
+  <div id="venta-root"><div class="text-secondary py-5 text-center">Cargando pantalla de venta…</div></div>
+
+  <script type="module" th:src="@{/venta/venta.js}"></script>
+</section>
+</body>
+</html>

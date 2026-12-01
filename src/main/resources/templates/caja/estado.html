@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'caja')}">
+<head>
+  <title>Mi caja · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Mi caja</h1>
+      <p class="text-secondary mb-0">Punto de venta: <strong th:text="${pv.nombre()}">Caja 1</strong></p>
+    </div>
+    <a class="btn btn-outline-secondary" th:href="@{/caja/historial}"><i class="bi bi-clock-history me-1"></i>Cierres anteriores</a>
+  </div>
+
+  <!-- ============ Caja cerrada ============ -->
+  <div class="k-card p-4" th:if="${caja == null}" style="max-width: 520px">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <div class="k-stat-icono"><i class="bi bi-safe"></i></div>
+      <div>
+        <div class="fw-semibold">La caja está cerrada</div>
+        <div class="small text-secondary">Se abre con un monto que define el sistema.</div>
+      </div>
+    </div>
+
+    <div th:if="${montoApertura != null}" class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center">
+      <span class="text-secondary">Efectivo con el que abre</span>
+      <span class="fs-4 fw-bold" th:text="${'S/ ' + #numbers.formatDecimal(montoApertura, 1, 'COMMA', 2, 'POINT')}">S/ 100.00</span>
+    </div>
+    <p class="small text-secondary" th:if="${montoApertura != null}">
+      Es el fondo fijo para vueltos. Si otro vendedor cerró antes hoy, empieza con el efectivo que él dejó.
+      Cuenta el efectivo al recibir la caja y avisa si no coincide.
+    </p>
+
+    <div th:if="${otraCaja != null}" class="alert alert-warning py-2 small">
+      Ya tienes una caja abierta en <strong th:text="${otraCaja.puntoVenta()}">Caja 2</strong>.
+      Ciérrala allí antes de abrir esta.
+    </div>
+
+    <form method="post" th:action="@{/caja/abrir}">
+      <button class="btn btn-primary btn-lg w-100" type="submit" th:disabled="${otraCaja != null}">
+        <i class="bi bi-unlock me-1"></i>Abrir caja
+      </button>
+    </form>
+  </div>
+
+  <!-- ============ Caja abierta por otra persona ============ -->
+  <div class="k-card p-4" th:if="${caja != null and !caja.esMia()}" style="max-width: 520px">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <div class="k-stat-icono k-stat-alerta"><i class="bi bi-person-lock"></i></div>
+      <div>
+        <div class="fw-semibold">Esta caja la tiene abierta <span th:text="${caja.cajero()}">Otro vendedor</span></div>
+        <div class="small text-secondary">Desde <span th:text="${#temporals.format(caja.apertura(), 'dd/MM/yyyy HH:mm')}">fecha</span>.
+          Solo quien la abrió puede vender y cerrarla.</div>
+      </div>
+    </div>
+    <a class="btn btn-outline-secondary" th:if="${usuario.admin()}" th:href="@{/puntos-venta}">
+      <i class="bi bi-shop-window me-1"></i>Administrar puntos de venta (cierre forzado)
+    </a>
+  </div>
+
+  <!-- ============ Caja abierta mía ============ -->
+  <div class="row g-3" th:if="${caja != null and caja.esMia()}">
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <span class="badge text-bg-success mb-1"><i class="bi bi-circle-fill me-1" style="font-size:.5rem"></i>Caja abierta</span>
+            <div class="small text-secondary">Desde <span th:text="${#temporals.format(caja.apertura(), 'dd/MM/yyyy HH:mm')}">fecha</span></div>
+          </div>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/ventas/nueva}"><i class="bi bi-cart-check me-1"></i>Ir a vender</a>
+        </div>
+
+        <dl class="row mb-0">
+          <dt class="col-7 fw-normal text-secondary">Efectivo de apertura</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(caja.inicial(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd>
+          <dt class="col-7 fw-normal text-secondary">Ventas realizadas</dt>
+          <dd class="col-5 text-end" th:text="${caja.numVentas()}">0</dd>
+          <dt class="col-7">Efectivo esperado</dt>
+          <dd class="col-5 text-end fw-bold" th:text="${'S/ ' + #numbers.formatDecimal(caja.esperado(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+        </dl>
+
+        <!-- El desglose por medio de pago solo lo ve el administrador -->
+        <div th:if="${usuario.admin()}">
+          <hr>
+          <dl class="row mb-0">
+            <dt class="col-7 fw-normal text-secondary">Ventas en efectivo</dt>
+            <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(caja.efectivo(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+            <dt class="col-7 fw-normal text-secondary">Tarjeta</dt>
+            <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(caja.tarjeta(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+            <dt class="col-7 fw-normal text-secondary">Yape / Plin</dt>
+            <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(caja.yapePlin(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+            <dt class="col-7 fw-normal text-secondary">Transferencia</dt>
+            <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(caja.transferencia(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <h2 class="h6"><i class="bi bi-lock me-1"></i>Cerrar caja</h2>
+        <p class="small text-secondary">Cuenta todo el efectivo que hay en la caja (el fondo más lo cobrado en efectivo) y escríbelo aquí.
+          El sistema calcula la diferencia. Debes cerrar la caja antes de cerrar sesión.</p>
+        <form method="post" th:action="@{/caja/cerrar}" data-confirmar="Verifica que el efectivo contado sea correcto. Una vez cerrada, ya no podrás modificar este cierre."
+              data-confirmar-titulo="¿Cerrar la caja?" data-confirmar-boton="Sí, cerrar caja" data-confirmar-tipo="primary">
+          <label class="form-label small text-secondary mb-1" for="contado">Efectivo contado</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text">S/</span>
+            <input id="contado" name="contado" class="form-control form-control-lg" inputmode="decimal" placeholder="0.00" required>
+          </div>
+          <label class="form-label small text-secondary mb-1" for="observacion">Observación <span class="text-secondary">(obligatoria si hay diferencia)</span></label>
+          <input id="observacion" name="observacion" class="form-control mb-3" maxlength="200" placeholder="Ej.: faltó vuelto, billete falso, etc.">
+          <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-lock me-1"></i>Cerrar caja</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

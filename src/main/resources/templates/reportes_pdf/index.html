@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'reportes-pdf')}">
+<head>
+  <title>Reportes PDF · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="mb-3">
+    <h1 class="h3 mb-0">Reportes en PDF</h1>
+    <p class="text-secondary mb-0">Elige un reporte: se muestra dentro del sistema y puedes descargarlo.</p>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation" th:each="g, st : ${grupos}">
+      <button class="nav-link" th:classappend="${st.first} ? 'active'" type="button" role="tab"
+              data-bs-toggle="tab" th:attr="data-bs-target=${'#tab-' + g.key.letra()}">
+        <span th:text="${g.key.titulo()}">Básicos</span>
+        <span class="badge text-bg-secondary ms-1" th:text="${g.value.size()}">10</span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade" th:each="g, st : ${grupos}" th:classappend="${st.first} ? 'show active'"
+         th:id="${'tab-' + g.key.letra()}" role="tabpanel">
+      <p class="text-secondary" th:text="${g.key.descripcion()}">Descripción</p>
+      <div class="list-group k-card">
+        <a class="list-group-item list-group-item-action d-flex gap-3 align-items-start py-3"
+           th:each="r : ${g.value}" th:href="@{/reportes-pdf/{c}(c=${r.codigo()})}">
+          <span class="badge text-bg-dark mt-1" style="min-width:2.6rem" th:text="${r.codigo()}">B01</span>
+          <div class="flex-grow-1">
+            <div class="fw-semibold" th:text="${r.titulo()}">Título</div>
+            <div class="small text-secondary" th:text="${r.descripcion()}">Descripción</div>
+          </div>
+          <span class="badge text-bg-light border text-secondary align-self-center" th:if="${r.usaFechas()}">
+            <i class="bi bi-calendar-range me-1"></i>por fechas
+          </span>
+          <i class="bi bi-file-earmark-pdf fs-4 text-danger align-self-center"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

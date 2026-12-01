@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'productos')}">
+<head>
+  <title>Productos · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Productos</h1>
+      <p class="text-secondary mb-0">Catálogo, precios y stock</p>
+    </div>
+    <a th:if="${usuario.admin()}" class="btn btn-primary" th:href="@{/productos/nuevo}">
+      <i class="bi bi-plus-lg me-1"></i>Nuevo producto
+    </a>
+  </div>
+
+  <!-- Resumen -->
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat">
+        <div class="k-stat-icono"><i class="bi bi-box-seam"></i></div>
+        <div>
+          <div class="k-stat-valor" th:text="${#lists.size(productos)}">0</div>
+          <div class="text-secondary small">Productos en la lista</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat">
+        <div class="k-stat-icono k-stat-alerta"><i class="bi bi-exclamation-triangle"></i></div>
+        <div>
+          <div class="k-stat-valor" th:text="${bajoStock}">0</div>
+          <div class="text-secondary small">Con stock bajo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/productos}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-secondary mb-1" for="q">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input id="q" name="q" type="search" class="form-control" placeholder="Código o nombre" th:value="${q}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="categoria">Categoría</label>
+        <select id="categoria" name="categoria" class="form-select">
+          <option value="">Todas</option>
+          <option th:each="c : ${categorias}" th:value="${c.id()}" th:text="${c.nombre()}"
+                  th:selected="${categoriaSel != null and categoriaSel == c.id()}">Abarrotes</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-secondary mb-1" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+          <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+          <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Tabla -->
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Venta</th>
+            <th class="text-end">Precio (S/)</th>
+            <th class="text-end">Stock</th>
+            <th class="text-end">Mínimo</th>
+            <th>Estado</th>
+            <th th:if="${usuario.admin()}" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${productos}" th:classappend="${!p.activo()} ? 'k-inactivo'">
+            <td class="text-secondary" th:text="${p.codigo()}">P001</td>
+            <td class="fw-semibold" th:text="${p.nombre()}">Arroz</td>
+            <td th:text="${p.categoria()}">Abarrotes</td>
+            <td><span class="badge text-bg-light border" th:text="${p.porPeso() ? 'Por kg' : 'Por unidad'}">Por unidad</span></td>
+            <td class="text-end" th:text="${p.precioTexto()}">4.20</td>
+            <td class="text-end">
+              <span th:class="${p.activo() and p.bajoStock()} ? 'badge text-bg-danger' : ''"
+                    th:text="${p.stockTexto()}">100</span>
+            </td>
+            <td class="text-end text-secondary" th:text="${p.stockMinimoTexto()}">20</td>
+            <td>
+              <span th:class="${p.activo()} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+                    th:text="${p.activo() ? 'Activo' : 'Inactivo'}">Activo</span>
+            </td>
+            <td th:if="${usuario.admin()}" class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-secondary" th:if="${p.activo()}"
+                      data-bs-toggle="modal" data-bs-target="#modalIngreso" title="Ingreso de stock"
+                      th:attr="data-id=${p.id()},data-nombre=${p.nombre()},data-unidad=${p.porPeso() ? 'kg' : 'unidades'}">
+                <i class="bi bi-box-arrow-in-down"></i>
+              </button>
+              <a class="btn btn-sm btn-outline-secondary" title="Editar"
+                 th:href="@{/productos/{id}/editar(id=${p.id()})}"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post" th:action="@{/productos/{id}/estado(id=${p.id()})}"
+                    th:attr="data-confirmar=${p.activo() ? 'Desactivar este producto?' : 'Activar este producto?'}">
+                <input type="hidden" name="estado" th:value="${p.activo() ? 'I' : 'A'}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${p.activo() ? 'btn-outline-danger' : 'btn-outline-success'}"
+                        th:title="${p.activo() ? 'Desactivar' : 'Activar'}">
+                  <i class="bi" th:classappend="${p.activo() ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(productos)}">
+            <td colspan="9" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No se encontraron productos.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Ventana: ingreso de stock (solo ADMIN) -->
+  <div th:if="${usuario.admin()}" class="modal fade" id="modalIngreso" tabindex="-1" aria-labelledby="tituloIngreso" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" th:action="@{/productos/ingreso}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="tituloIngreso">Ingreso de stock</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id">
+          <p class="mb-3">Producto: <strong id="ingresoNombre"></strong></p>
+          <label class="form-label" for="ingresoCantidad">Cantidad (<span id="ingresoUnidad"></span>)</label>
+          <input id="ingresoCantidad" name="cantidad" class="form-control mb-3" inputmode="decimal"
+                 autocomplete="off" required>
+          <label class="form-label" for="ingresoObs">Observación (opcional)</label>
+          <input id="ingresoObs" name="observacion" class="form-control" maxlength="200" autocomplete="off">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar ingreso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

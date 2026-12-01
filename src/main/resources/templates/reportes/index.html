@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'reportes')}">
+<head>
+  <title>Reportes · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="mb-3">
+    <h1 class="h3 mb-0">Reportes de ventas</h1>
+    <p class="text-secondary mb-0">Del <strong th:text="${#temporals.format(T(java.time.LocalDate).parse(desde), 'dd/MM/yyyy')}">01/01/2026</strong>
+      al <strong th:text="${#temporals.format(T(java.time.LocalDate).parse(hasta), 'dd/MM/yyyy')}">07/01/2026</strong> · no incluye ventas anuladas</p>
+  </div>
+
+  <div class="k-card p-3 mb-3">
+    <div class="d-flex flex-wrap gap-2 align-items-end">
+      <div class="btn-group" role="group" aria-label="Periodo">
+        <a class="btn" th:classappend="${rango == 'hoy'} ? 'btn-primary' : 'btn-outline-secondary'" th:href="@{/reportes(rango='hoy')}">Hoy</a>
+        <a class="btn" th:classappend="${rango == '7d'} ? 'btn-primary' : 'btn-outline-secondary'" th:href="@{/reportes(rango='7d')}">7 días</a>
+        <a class="btn" th:classappend="${rango == '30d'} ? 'btn-primary' : 'btn-outline-secondary'" th:href="@{/reportes(rango='30d')}">30 días</a>
+        <a class="btn" th:classappend="${rango == 'mes'} ? 'btn-primary' : 'btn-outline-secondary'" th:href="@{/reportes(rango='mes')}">Este mes</a>
+      </div>
+      <form class="d-flex flex-wrap gap-2 align-items-end ms-md-auto" method="get" th:action="@{/reportes}">
+        <input type="hidden" name="rango" value="rango">
+        <div>
+          <label class="form-label small text-secondary mb-1" for="desde">Desde</label>
+          <input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+        </div>
+        <div>
+          <label class="form-label small text-secondary mb-1" for="hasta">Hasta</label>
+          <input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+        </div>
+        <button class="btn" th:classappend="${rango == 'rango'} ? 'btn-primary' : 'btn-outline-secondary'" type="submit">Aplicar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ Indicadores ============ -->
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat"><div class="k-stat-icono"><i class="bi bi-cash-stack"></i></div>
+        <div><div class="small text-secondary">Total vendido</div>
+          <div class="k-stat-valor" th:text="${'S/ ' + #numbers.formatDecimal(totalVendido, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div></div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat"><div class="k-stat-icono"><i class="bi bi-receipt"></i></div>
+        <div><div class="small text-secondary">Ventas</div><div class="k-stat-valor" th:text="${numVentas}">0</div></div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat"><div class="k-stat-icono"><i class="bi bi-bag"></i></div>
+        <div><div class="small text-secondary">Ticket promedio</div>
+          <div class="k-stat-valor" th:text="${'S/ ' + #numbers.formatDecimal(ticketPromedio, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div></div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="k-card k-stat"><div class="k-stat-icono k-stat-alerta"><i class="bi bi-x-octagon"></i></div>
+        <div><div class="small text-secondary">Ventas anuladas</div><div class="k-stat-valor" th:text="${anuladas}">0</div></div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Ventas por día -->
+    <div class="col-xl-7">
+      <div class="k-card p-3 h-100">
+        <h2 class="h6 mb-3">Ventas por día</h2>
+        <div th:if="${#lists.isEmpty(dias)}" class="text-center text-secondary py-4">No hay ventas en este periodo.</div>
+        <div th:each="d : ${dias}" class="barra-fila">
+          <div class="barra-etq" th:text="${#temporals.format(d.dia(), 'dd/MM')}">01/01</div>
+          <div class="barra-pista"><div class="barra-valor" th:style="${'width:' + d.porcentaje(maximo) + '%'}"></div></div>
+          <div class="barra-num">
+            <strong th:text="${'S/ ' + #numbers.formatDecimal(d.total(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</strong>
+            <span class="text-secondary small" th:text="${' · ' + d.ventas() + (d.ventas() == 1 ? ' venta' : ' ventas')}"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Medios de pago -->
+    <div class="col-xl-5">
+      <div class="k-card p-3 h-100">
+        <h2 class="h6 mb-3">Por medio de pago</h2>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Medio</th><th class="text-end">Ventas</th><th class="text-end">Total</th><th class="text-end">%</th></tr></thead>
+          <tbody>
+            <tr th:each="m : ${medios}">
+              <td th:text="${m.texto()}">Efectivo</td>
+              <td class="text-end" th:text="${m.ventas()}">0</td>
+              <td class="text-end" th:text="${#numbers.formatDecimal(m.total(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+              <td class="text-end text-secondary"
+                  th:text="${m.porcentaje(totalVendido)}">0%</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(medios)}"><td colspan="4" class="text-center text-secondary py-3">Sin datos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Vendedores -->
+    <div class="col-xl-5">
+      <div class="k-card p-3 h-100">
+        <h2 class="h6 mb-3">Por vendedor</h2>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Vendedor</th><th class="text-end">Ventas</th><th class="text-end">Total</th><th class="text-end">Ticket prom.</th></tr></thead>
+          <tbody>
+            <tr th:each="v : ${vendedores}">
+              <td th:text="${v.vendedor()}">Nombre</td>
+              <td class="text-end" th:text="${v.ventas()}">0</td>
+              <td class="text-end" th:text="${#numbers.formatDecimal(v.total(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+              <td class="text-end" th:text="${#numbers.formatDecimal(v.ticketPromedio(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(vendedores)}"><td colspan="4" class="text-center text-secondary py-3">Sin datos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Productos más vendidos -->
+    <div class="col-xl-7">
+      <div class="k-card p-3 h-100">
+        <h2 class="h6 mb-3">Productos más vendidos (por importe)</h2>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>#</th><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Importe</th></tr></thead>
+          <tbody>
+            <tr th:each="p, fila : ${top}">
+              <td class="text-secondary" th:text="${fila.count}">1</td>
+              <td><span th:text="${p.nombre()}">Producto</span> <small class="text-secondary" th:text="${p.codigo()}">P001</small></td>
+              <td class="text-end text-nowrap"><span th:text="${#numbers.formatDecimal(p.cantidad(), 1, 'COMMA', p.unidad() == 'KG' ? 2 : 0, 'POINT')}">0</span> <small th:text="${p.unidad()}">UND</small></td>
+              <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.importe(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(top)}"><td colspan="4" class="text-center text-secondary py-3">Sin datos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Stock bajo -->
+    <div class="col-12">
+      <div class="k-card p-3">
+        <h2 class="h6 mb-3"><i class="bi bi-exclamation-triangle text-warning me-1"></i>Productos con stock bajo o agotado</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Código</th><th>Producto</th><th class="text-end">Stock actual</th><th class="text-end">Stock mínimo</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="s : ${stockBajo}">
+                <td th:text="${s.codigo()}">P001</td>
+                <td th:text="${s.nombre()}">Producto</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(s.stockActual(), 1, 'COMMA', s.unidad() == 'KG' ? 2 : 0, 'POINT') + ' ' + s.unidad()}">0</td>
+                <td class="text-end text-secondary" th:text="${#numbers.formatDecimal(s.stockMinimo(), 1, 'COMMA', s.unidad() == 'KG' ? 2 : 0, 'POINT')}">0</td>
+                <td><span th:class="${s.agotado()} ? 'badge text-bg-danger' : 'badge text-bg-warning'" th:text="${s.agotado()} ? 'Agotado' : 'Bajo'">Bajo</span></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(stockBajo)}"><td colspan="5" class="text-center text-secondary py-3"><i class="bi bi-check-circle text-success me-1"></i>Todo el stock está por encima del mínimo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

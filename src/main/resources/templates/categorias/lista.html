@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'categorias')}">
+<head>
+  <title>Categorías · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Categorías</h1>
+      <p class="text-secondary mb-0">Rubros del catálogo (abarrotes, ferretería, librería…)</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCategoria">
+      <i class="bi bi-plus-lg me-1"></i>Nueva categoría
+    </button>
+  </div>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/categorias}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small text-secondary mb-1" for="q">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input id="q" name="q" type="search" class="form-control" placeholder="Nombre de la categoría" th:value="${q}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+          <option value="activos" th:selected="${estado == 'activos'}">Activas</option>
+          <option value="todos" th:selected="${estado == 'todos'}">Todas</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th class="text-end">Productos activos</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${categorias}" th:classappend="${!c.activa()} ? 'k-inactivo'">
+            <td class="fw-semibold" th:text="${c.nombre()}">Abarrotes</td>
+            <td class="text-end" th:text="${c.productosActivos()}">0</td>
+            <td>
+              <span th:class="${c.activa()} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+                    th:text="${c.activa() ? 'Activa' : 'Inactiva'}">Activa</span>
+            </td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-secondary" title="Editar"
+                      data-bs-toggle="modal" data-bs-target="#modalCategoria"
+                      th:attr="data-id=${c.id()},data-nombre=${c.nombre()}">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <form class="d-inline" method="post" th:action="@{/categorias/{id}/estado(id=${c.id()})}"
+                    th:attr="data-confirmar=${c.activa() ? 'Desactivar esta categoria?' : 'Activar esta categoria?'}">
+                <input type="hidden" name="estado" th:value="${c.activa() ? 'I' : 'A'}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${c.activa() ? 'btn-outline-danger' : 'btn-outline-success'}"
+                        th:title="${c.activa() ? 'Desactivar' : 'Activar'}">
+                  <i class="bi" th:classappend="${c.activa() ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(categorias)}">
+            <td colspan="4" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No se encontraron categorías.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Ventana para crear o editar -->
+  <div class="modal fade" id="modalCategoria" tabindex="-1" aria-labelledby="tituloCategoria" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" th:action="@{/categorias}" th:attr="data-base=@{/categorias}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="tituloCategoria">Nueva categoría</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label" for="categoriaNombre">Nombre</label>
+          <input id="categoriaNombre" name="nombre" class="form-control" maxlength="60" autocomplete="off" required>
+          <div class="form-text">Máximo 60 caracteres. No puede repetirse.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

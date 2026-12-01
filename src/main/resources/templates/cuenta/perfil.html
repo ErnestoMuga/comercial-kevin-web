@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'perfil')}">
+<head>
+  <title>Mi información personal · Comercial Kevin</title>
+</head>
+<body>
+<section>
+
+  <h1 class="h3 mb-1">Mi información personal</h1>
+  <p class="text-secondary mb-3">Tus datos y tu actividad de ingreso al sistema.</p>
+
+  <div th:if="${perfil == null}" class="alert alert-warning">No se pudo cargar tu información.</div>
+
+  <div class="row g-3" th:if="${perfil != null}">
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <h2 class="h6 mb-3"><i class="bi bi-person-vcard me-1"></i>Mis datos</h2>
+        <dl class="row mb-0">
+          <dt class="col-5 fw-normal text-secondary">Nombres</dt>
+          <dd class="col-7" th:text="${perfil.nombres()}">Nombres</dd>
+          <dt class="col-5 fw-normal text-secondary">Apellidos</dt>
+          <dd class="col-7" th:text="${perfil.apellidos()}">Apellidos</dd>
+          <dt class="col-5 fw-normal text-secondary">DNI</dt>
+          <dd class="col-7" th:text="${perfil.dni()}">00000000</dd>
+          <dt class="col-5 fw-normal text-secondary">Teléfono</dt>
+          <dd class="col-7" th:text="${perfil.telefono() != null and !perfil.telefono().isEmpty()} ? ${perfil.telefono()} : '—'">—</dd>
+          <dt class="col-5 fw-normal text-secondary">Usuario</dt>
+          <dd class="col-7" th:text="${perfil.usuario()}">usuario</dd>
+          <dt class="col-5 fw-normal text-secondary">Rol</dt>
+          <dd class="col-7" th:text="${perfil.rolTexto()}">Rol</dd>
+          <dt class="col-5 fw-normal text-secondary">Estado</dt>
+          <dd class="col-7">
+            <span class="badge text-bg-success" th:if="${perfil.activo()}">Activo</span>
+            <span class="badge text-bg-secondary" th:unless="${perfil.activo()}">Inactivo</span>
+          </dd>
+        </dl>
+        <p class="small text-secondary mt-3 mb-0">Si algún dato está mal, pídele al administrador que lo corrija.</p>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <h2 class="h6 mb-3"><i class="bi bi-clock-history me-1"></i>Mi sesión</h2>
+        <dl class="row mb-0">
+          <dt class="col-5 fw-normal text-secondary">Punto de venta</dt>
+          <dd class="col-7" th:text="${pv != null} ? ${pv.nombre()} : '—'">Caja 1</dd>
+          <dt class="col-5 fw-normal text-secondary">Sesión iniciada</dt>
+          <dd class="col-7" th:text="${sesionInfo != null} ? ${sesionInfo.inicioTexto()} : '—'">31/10/2026 18:30</dd>
+          <dt class="col-5 fw-normal text-secondary">Tiempo activo</dt>
+          <dd class="col-7 fw-semibold">
+            <span th:if="${sesionInfo != null}" class="k-reloj" th:attr="data-segundos=${sesionInfo.segundos()}">00:00:00</span>
+            <span th:if="${sesionInfo == null}">—</span>
+          </dd>
+          <dt class="col-5 fw-normal text-secondary">Ingreso anterior</dt>
+          <dd class="col-7"
+              th:text="${perfil.ultimoAcceso() != null} ? ${#temporals.format(perfil.ultimoAcceso(), 'dd/MM/yyyy HH:mm')} : 'Es tu primer ingreso'">—</dd>
+        </dl>
+        <p class="small text-secondary mt-3 mb-0">
+          Si ves un ingreso que no reconoces en la lista de abajo, cambia tu contraseña y avisa al administrador.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="k-card p-0">
+        <div class="p-3 pb-2"><h2 class="h6 mb-0"><i class="bi bi-shield-check me-1"></i>Mis últimos ingresos</h2></div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Fecha y hora</th><th>Resultado</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${accesos}">
+                <td class="text-nowrap" th:text="${#temporals.format(a.fecha(), 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+                <td>
+                  <span th:if="${a.exito()}" class="badge text-bg-success" th:text="${a.texto()}">Ingreso correcto</span>
+                  <span th:unless="${a.exito()}" class="badge text-bg-danger" th:text="${a.texto()}">Contraseña incorrecta</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(accesos)}">
+                <td colspan="2" class="text-center text-secondary py-4">Todavía no hay ingresos registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

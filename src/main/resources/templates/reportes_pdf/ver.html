@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'reportes-pdf')}">
+<head>
+  <title>Reporte · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="mb-3 d-flex flex-wrap align-items-start gap-2">
+    <div>
+      <a class="small text-decoration-none" th:href="@{/reportes-pdf}"><i class="bi bi-arrow-left"></i> Todos los reportes</a>
+      <h1 class="h4 mb-1 mt-1">
+        <span class="badge text-bg-dark me-2" th:text="${def.codigo()}">B01</span><span th:text="${def.titulo()}">Título</span>
+      </h1>
+      <p class="text-secondary mb-0" style="max-width:62rem" th:text="${def.descripcion()}">Descripción</p>
+    </div>
+    <div class="ms-md-auto">
+      <a class="btn btn-danger"
+         th:href="@{/reportes-pdf/{c}/archivo(c=${def.codigo()},desde=${desde},hasta=${hasta},descargar=true)}">
+        <i class="bi bi-download me-1"></i>Descargar PDF
+      </a>
+    </div>
+  </div>
+
+  <div class="k-card p-3 mb-3" th:if="${def.usaFechas()}">
+    <div class="d-flex flex-wrap gap-2 align-items-end">
+      <div class="btn-group" role="group" aria-label="Atajos de período">
+        <a class="btn btn-outline-secondary" th:href="@{/reportes-pdf/{c}(c=${def.codigo()},desde=${hace7},hasta=${hoy})}">7 días</a>
+        <a class="btn btn-outline-secondary" th:href="@{/reportes-pdf/{c}(c=${def.codigo()},desde=${hace30},hasta=${hoy})}">30 días</a>
+        <a class="btn btn-outline-secondary" th:href="@{/reportes-pdf/{c}(c=${def.codigo()},desde=${hace90},hasta=${hoy})}">90 días</a>
+        <a class="btn btn-outline-secondary" th:href="@{/reportes-pdf/{c}(c=${def.codigo()},desde=${inicioAno},hasta=${hoy})}">Este año</a>
+      </div>
+      <form class="d-flex flex-wrap gap-2 align-items-end ms-md-auto" method="get"
+            th:action="@{/reportes-pdf/{c}(c=${def.codigo()})}">
+        <div>
+          <label class="form-label small text-secondary mb-1" for="desde">Desde</label>
+          <input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+        </div>
+        <div>
+          <label class="form-label small text-secondary mb-1" for="hasta">Hasta</label>
+          <input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+        </div>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Generar</button>
+      </form>
+    </div>
+  </div>
+  <div class="alert alert-light border small" th:unless="${def.usaFechas()}">
+    <i class="bi bi-info-circle me-1"></i>Este reporte no usa filtro de fechas.
+  </div>
+
+  <iframe class="k-pdf" title="Vista previa del reporte"
+          th:src="@{/reportes-pdf/{c}/archivo(c=${def.codigo()},desde=${desde},hasta=${hasta})}"></iframe>
+  <p class="small text-secondary mt-2 mb-0">
+    Si tu navegador no muestra el PDF aquí, usa el botón «Descargar PDF».
+  </p>
+
+  <style>
+    .k-pdf { width: 100%; height: 78vh; min-height: 480px; border: 1px solid #dee2e6; border-radius: .5rem; background: #f8fafc; }
+  </style>
+</section>
+</body>
+</html>

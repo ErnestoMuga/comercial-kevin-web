@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'ventas')}">
+<head>
+  <title>Historial de ventas · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Historial de ventas</h1>
+      <p class="text-secondary mb-0" th:text="${usuario.admin()} ? 'Ventas de todos los vendedores' : 'Tus ventas'">Ventas</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/ventas/nueva}"><i class="bi bi-plus-lg me-1"></i>Nueva venta</a>
+  </div>
+
+  <form class="k-card p-3 mb-3" method="get" th:action="@{/ventas}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="desde">Desde</label>
+        <input id="desde" name="desde" type="date" class="form-control" th:value="${desde}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="hasta">Hasta</label>
+        <input id="hasta" name="hasta" type="date" class="form-control" th:value="${hasta}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-secondary mb-1" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+          <option value="" th:selected="${estado == ''}">Todas</option>
+          <option value="EMITIDA" th:selected="${estado == 'EMITIDA'}">Emitidas</option>
+          <option value="ANULADA" th:selected="${estado == 'ANULADA'}">Anuladas</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="k-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Comprobante</th>
+            <th>Cliente</th>
+            <th th:if="${usuario.admin()}">Vendedor</th>
+            <th>Pago</th>
+            <th class="text-end">Total</th>
+            <th>Estado</th>
+            <th class="text-end"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="v : ${ventas}" th:classappend="${v.anulada()} ? 'k-inactivo'">
+            <td class="text-nowrap" th:text="${#temporals.format(v.fecha(), 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+            <td class="text-nowrap">
+              <span class="badge text-bg-light border me-1" th:text="${v.tipoComprobante()}">BOLETA</span>
+              <span th:text="${v.comprobante()}">B001-00000001</span>
+            </td>
+            <td th:text="${v.cliente()}">Cliente</td>
+            <td th:if="${usuario.admin()}" th:text="${v.vendedor()}">Vendedor</td>
+            <td th:text="${v.medioPago()}">EFECTIVO</td>
+            <td class="text-end fw-semibold text-nowrap" th:text="${'S/ ' + #numbers.formatDecimal(v.total(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+            <td>
+              <span th:class="${v.anulada()} ? 'badge text-bg-secondary' : 'badge text-bg-success'"
+                    th:text="${v.anulada()} ? 'Anulada' : 'Emitida'">Emitida</span>
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" title="Ver ticket" th:href="@{/ventas/{id}(id=${v.id()})}">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(ventas)}">
+            <td colspan="8" class="text-center text-secondary py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay ventas con esos filtros.
+            </td>
+          </tr>
+        </tbody>
+        <tfoot th:if="${!#lists.isEmpty(ventas)}">
+          <tr>
+            <td th:colspan="${usuario.admin() ? 5 : 4}" class="text-end text-secondary">Total vendido (sin anuladas)</td>
+            <td class="text-end fw-bold text-nowrap" th:text="${'S/ ' + #numbers.formatDecimal(totalVigente, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

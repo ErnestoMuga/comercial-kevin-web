@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'cierres')}">
+<head>
+  <title>Cierre de caja · Comercial Kevin</title>
+</head>
+<body>
+<section>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Cierre de caja N.º <span th:text="${c.id()}">1</span></h1>
+      <p class="text-secondary mb-0">
+        <span th:text="${c.puntoVenta()}">Caja 1</span> ·
+        <span th:text="${c.cajero()}">Cajero</span> ·
+        <span th:text="${#temporals.format(c.apertura(), 'dd/MM/yyyy HH:mm')}">apertura</span> a
+        <span th:text="${#temporals.format(c.cierre(), 'dd/MM/yyyy HH:mm')}">cierre</span>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" th:href="@{/caja/historial}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+      <button class="btn btn-primary" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <h2 class="h6 text-secondary">Ventas del turno (<span th:text="${c.numVentas()}">0</span>)</h2>
+        <dl class="row mb-0">
+          <dt class="col-7 fw-normal">Efectivo</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.efectivo(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7 fw-normal">Tarjeta</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.tarjeta(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7 fw-normal">Yape / Plin</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.yapePlin(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7 fw-normal">Transferencia</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.transferencia(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+        </dl>
+        <hr>
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total vendido</span>
+          <span th:text="${'S/ ' + #numbers.formatDecimal(c.totalVentas(), 1, 'COMMA', 2, 'POINT')}">0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="k-card p-4 h-100">
+        <h2 class="h6 text-secondary">Arqueo del efectivo</h2>
+        <dl class="row mb-0">
+          <dt class="col-7 fw-normal">Efectivo de apertura</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.inicial(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7 fw-normal">+ Ventas en efectivo</dt>
+          <dd class="col-5 text-end" th:text="${'S/ ' + #numbers.formatDecimal(c.efectivo(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7">Efectivo esperado</dt>
+          <dd class="col-5 text-end fw-semibold" th:text="${'S/ ' + #numbers.formatDecimal(c.esperado(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+          <dt class="col-7">Efectivo contado</dt>
+          <dd class="col-5 text-end fw-semibold" th:text="${'S/ ' + #numbers.formatDecimal(c.contado(), 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+        </dl>
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-bold">Diferencia</span>
+          <span class="fs-4 fw-bold"
+                th:classappend="${c.signo() == 0} ? 'text-success' : (${c.signo() < 0} ? 'text-danger' : 'text-warning-emphasis')"
+                th:text="${(c.signo() > 0 ? '+' : '') + 'S/ ' + #numbers.formatDecimal(c.diferencia(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+        </div>
+        <div class="small mt-1"
+             th:text="${c.signo() == 0 ? 'La caja cuadra.' : (c.signo() < 0 ? 'Faltante de efectivo.' : 'Sobrante de efectivo.')}">La caja cuadra.</div>
+        <div class="mt-3" th:if="${c.observacion() != null}">
+          <div class="small text-secondary">Observación</div>
+          <div th:text="${c.observacion()}">observación</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

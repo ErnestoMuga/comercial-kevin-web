@@ -1,0 +1,5 @@
+# /etc/caddy/Caddyfile  (en la VM de Oracle Cloud)
+# Caddy obtiene solo el certificado HTTPS cuando el dominio apunta a la IP de la VM.
+comercialkevin.duckdns.org {
+    reverse_proxy 127.0.0.1:8080
+}

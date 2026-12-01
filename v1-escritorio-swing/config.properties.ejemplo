@@ -1,0 +1,19 @@
+# =====================================================================
+# Comercial Kevin - Configuracion de la conexion a Oracle
+# Este archivo debe estar en la misma carpeta que el programa.
+# Escribe solo letras sin tilde (el archivo se lee como texto plano).
+# =====================================================================
+
+# Direccion de la computadora donde esta Oracle
+# (localhost si Oracle esta en esta misma computadora)
+db.host=localhost
+db.puerto=1521
+db.servicio=XEPDB1
+
+# Usuario de Oracle y su clave
+db.usuario=kevin
+db.clave=CAMBIAR
+
+# Esquema dueno de las tablas. Dejalo vacio si db.usuario es el dueno (kevin).
+# Si usas el usuario limitado kevin_app, escribe: db.esquema=KEVIN
+db.esquema=

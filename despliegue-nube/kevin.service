@@ -1,0 +1,15 @@
+# /etc/systemd/system/kevin.service  (en la VM de Oracle Cloud)
+[Unit]
+Description=Comercial Kevin
+After=network-online.target
+
+[Service]
+User=ubuntu
+EnvironmentFile=/opt/kevin/kevin.env
+WorkingDirectory=/opt/kevin
+ExecStart=/usr/bin/java -Xmx384m -XX:+UseSerialGC -jar /opt/kevin/comercial-kevin-web.jar
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

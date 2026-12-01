@@ -1,0 +1,10 @@
+COMERCIAL KEVIN - Carpeta de la aplicacion
+
+Para que el sistema funcione, esta carpeta debe contener:
+
+  1. comercial-kevin-1.0.jar   (se genera una vez en Eclipse; ver GUIA_INSTALACION.md, seccion 5)
+  2. config.properties         (ya esta aqui: edite la IP del servidor y la clave)
+  3. iniciar_sistema.bat       (doble clic para abrir el sistema)
+
+Copie la carpeta completa a cada computadora de ventas.
+Cada computadora necesita tener instalado el JDK 17 o superior.
